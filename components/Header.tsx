@@ -1,7 +1,7 @@
 
 import React, { useContext } from 'react';
 import { EditContext } from '../App';
-import { ToggleLeft, ToggleRight, Menu, X } from 'lucide-react';
+import { ToggleLeft, ToggleRight, Menu, X, Sparkles } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { isEditMode, setIsEditMode } = useContext(EditContext);
@@ -29,17 +29,18 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  // Logic: Only show edit tools on localhost, Google AI Studio preview, and other dev environments.
-  // This keeps it hidden on standard production domains (e.g. build42.com).
+  // Logic: Only show edit tools on dev environments.
   const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
   const showEditToggle = 
     hostname === 'localhost' || 
     hostname === '127.0.0.1' || 
     hostname.includes('googleusercontent.com') ||
-    hostname.includes('ai.studio') ||
+    hostname.includes('aistudio') ||
+    hostname.includes('google.com') ||
     hostname.includes('idx.dev') ||
     hostname.includes('webcontainer.io') ||
-    hostname.includes('stackblitz.io');
+    hostname.includes('stackblitz.io') ||
+    hostname.includes('github.dev');
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
@@ -54,7 +55,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-8">
           {navItems.map((item) => (
             <a 
               key={item.label} 
@@ -75,23 +76,23 @@ export const Header: React.FC = () => {
         </nav>
         
         {/* Mobile Menu Toggle & Edit Mode */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
             {showEditToggle && (
                 <button 
                     onClick={() => setIsEditMode(!isEditMode)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs font-medium uppercase tracking-wider ${
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs font-bold uppercase tracking-widest group ${
                         isEditMode 
-                        ? 'bg-primary-900/30 border-primary-500 text-primary-400' 
+                        ? 'bg-primary-500 text-white border-primary-400 shadow-[0_0_15px_rgba(99,102,241,0.4)]' 
                         : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
                     }`}
-                    title="Toggle AI Edit Mode"
                 >
-                    {isEditMode ? 'Edit Mode On' : 'Edit Mode Off'}
+                    <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
+                    <span className="hidden sm:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
                     {isEditMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
                 </button>
             )}
 
-            <button className="md:hidden text-slate-300" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            <button className="lg:hidden text-slate-300 p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
                 {mobileMenuOpen ? <X /> : <Menu />}
             </button>
         </div>
@@ -99,13 +100,13 @@ export const Header: React.FC = () => {
 
       {/* Mobile Nav */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900 border-b border-slate-800 px-6 py-4 space-y-4 shadow-xl">
+        <div className="lg:hidden bg-slate-950 border-b border-slate-800 px-6 py-6 space-y-6 shadow-2xl animate-fade-in">
              {navItems.map((item) => (
             <a 
               key={item.label} 
               href={item.href} 
               onClick={(e) => handleScroll(e, item.href)}
-              className="block text-sm font-medium text-slate-300 hover:text-white"
+              className="block text-lg font-medium text-slate-300 hover:text-white"
             >
               {item.label}
             </a>
@@ -113,7 +114,7 @@ export const Header: React.FC = () => {
            <a 
             href="#contact" 
             onClick={(e) => handleScroll(e, '#contact')}
-            className="block text-sm font-bold text-primary-400"
+            className="block text-lg font-bold text-primary-400"
           >
             Start a Project
           </a>
