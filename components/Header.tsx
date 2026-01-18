@@ -6,6 +6,7 @@ import { ToggleLeft, ToggleRight, Menu, X, Sparkles } from 'lucide-react';
 export const Header: React.FC = () => {
   const { isEditMode, setIsEditMode } = useContext(EditContext);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showEditToggle, setShowEditToggle] = useState(false);
 
   const navItems = [
     { label: 'Capabilities', href: '#services' },
@@ -29,27 +30,36 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  // Logic: Show toggle ONLY in development or preview environments.
-  const [showEditToggle, setShowEditToggle] = useState(false);
-
   useEffect(() => {
-    const hostname = window.location.hostname.toLowerCase();
-    // Broad list of hostnames commonly used for previewing or development
-    const isDevOrPreview = 
-      hostname === 'localhost' || 
-      hostname === '127.0.0.1' || 
-      hostname.includes('googleusercontent.com') ||
-      hostname.includes('aistudio') ||
-      hostname.includes('idx.dev') ||
-      hostname.includes('webcontainer') ||
-      hostname.includes('stackblitz') ||
-      hostname.includes('github.dev') ||
-      hostname.includes('preview') ||
-      hostname.includes('gitpod') ||
-      hostname.includes('ngrok') ||
-      hostname.endsWith('.local');
-    
-    setShowEditToggle(isDevOrPreview);
+    const checkEnvironment = () => {
+      const hostname = window.location.hostname.toLowerCase();
+      const search = window.location.search.toLowerCase();
+      
+      // Detect if we are in a preview environment (AI Studio, local, or cloud IDE)
+      const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+      const isCloudIDE = hostname.includes('idx.dev') || 
+                        hostname.includes('stackblitz') || 
+                        hostname.includes('webcontainer') || 
+                        hostname.includes('github.dev') || 
+                        hostname.includes('gitpod') || 
+                        hostname.includes('ngrok');
+      
+      const isGooglePreview = hostname.includes('googleusercontent.com') || 
+                             hostname.includes('aistudio') || 
+                             hostname.includes('google.com');
+
+      // AI Studio often renders apps in an iframe
+      const isInIframe = window.self !== window.top;
+      
+      // Manual bypass or standard preview patterns
+      const isPreviewUrl = search.includes('preview=true') || 
+                          hostname.includes('preview') || 
+                          hostname.includes('vercel.app');
+
+      setShowEditToggle(isLocal || isCloudIDE || isGooglePreview || isInIframe || isPreviewUrl);
+    };
+
+    checkEnvironment();
   }, []);
 
   return (
