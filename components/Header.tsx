@@ -29,6 +29,19 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  // Logic: Show toggle ONLY in development or preview environments.
+  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+  const showEditToggle = 
+    hostname === 'localhost' || 
+    hostname === '127.0.0.1' || 
+    hostname.includes('googleusercontent.com') ||
+    hostname.includes('aistudio') ||
+    hostname.includes('idx.dev') ||
+    hostname.includes('webcontainer') ||
+    hostname.includes('stackblitz') ||
+    hostname.includes('github.dev') ||
+    hostname.includes('preview');
+
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -59,18 +72,20 @@ export const Header: React.FC = () => {
             </a>
           ))}
           <div className="flex items-center gap-4 border-l border-slate-800 pl-8">
-            <button 
-                onClick={() => setIsEditMode(!isEditMode)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
-                    isEditMode 
-                    ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_20px_rgba(99,102,241,0.5)]' 
-                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500 hover:bg-slate-800'
-                }`}
-            >
-                <Sparkles size={14} className={isEditMode ? 'animate-pulse text-primary-200' : 'text-slate-500'} />
-                <span>{isEditMode ? 'Edit Active' : 'AI Edit'}</span>
-                {isEditMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
-            </button>
+            {showEditToggle && (
+              <button 
+                  onClick={() => setIsEditMode(!isEditMode)}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
+                      isEditMode 
+                      ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_20px_rgba(99,102,241,0.5)]' 
+                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500 hover:bg-slate-800'
+                  }`}
+              >
+                  <Sparkles size={14} className={isEditMode ? 'animate-pulse text-primary-200' : 'text-slate-500'} />
+                  <span>{isEditMode ? 'Edit Active' : 'AI Edit'}</span>
+                  {isEditMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
+              </button>
+            )}
             <a 
                 href="#contact" 
                 onClick={(e) => handleScroll(e, '#contact')}
@@ -83,18 +98,20 @@ export const Header: React.FC = () => {
 
         {/* Mobile Actions (Toggle + Hamburger) */}
         <div className="flex lg:hidden items-center gap-3">
-          <button 
-              onClick={() => setIsEditMode(!isEditMode)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
-                  isEditMode 
-                  ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_15px_rgba(99,102,241,0.5)]' 
-                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
-              }`}
-          >
-              <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
-              <span className="hidden xs:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
-              {isEditMode ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
-          </button>
+          {showEditToggle && (
+            <button 
+                onClick={() => setIsEditMode(!isEditMode)}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
+                    isEditMode 
+                    ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_15px_rgba(99,102,241,0.5)]' 
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                }`}
+            >
+                <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
+                <span className="hidden xs:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
+                {isEditMode ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+            </button>
+          )}
           
           <button 
             className="text-slate-300 p-2 hover:bg-slate-900 rounded-lg transition-colors"
