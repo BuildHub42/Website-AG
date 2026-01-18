@@ -30,7 +30,7 @@ export const Hero: React.FC = () => {
       <div className="max-w-5xl mx-auto text-center relative z-10">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700 text-slate-300 text-xs font-medium mb-8 animate-fade-in">
           <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-          <span>Now accepting projects for Q2 2006</span>
+          <span>Now accepting projects for Q2 2026</span>
         </div>
         
         <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight leading-[1.1] mb-8 animate-slide-up">
