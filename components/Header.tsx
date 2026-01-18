@@ -1,11 +1,11 @@
 
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { EditContext } from '../App';
 import { ToggleLeft, ToggleRight, Menu, X, Sparkles } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { isEditMode, setIsEditMode } = useContext(EditContext);
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
     { label: 'Capabilities', href: '#services' },
@@ -17,7 +17,7 @@ export const Header: React.FC = () => {
     e.preventDefault();
     const element = document.querySelector(href);
     if (element) {
-      const headerOffset = 80; // height of header + some padding
+      const headerOffset = 80;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -29,95 +29,106 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  // Logic: Only show edit tools on dev environments.
-  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-  const showEditToggle = 
-    hostname === 'localhost' || 
-    hostname === '127.0.0.1' || 
-    hostname.includes('googleusercontent.com') ||
-    hostname.includes('aistudio') ||
-    hostname.includes('google.com') ||
-    hostname.includes('idx.dev') ||
-    hostname.includes('webcontainer.io') ||
-    hostname.includes('stackblitz.io') ||
-    hostname.includes('github.dev');
-
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        {/* Logo Section */}
         <div className="flex items-center gap-4">
-            <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center font-bold text-white shadow-lg shadow-primary-500/20 text-lg md:text-xl">
-              42
-            </div>
-            <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-2xl md:text-3xl font-bold text-white tracking-tight cursor-pointer">
-              Build42
-            </a>
+          <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center font-bold text-white shadow-lg shadow-primary-500/20 text-lg">
+            42
+          </div>
+          <a 
+            href="#" 
+            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+            className="text-xl md:text-2xl font-bold text-white tracking-tight cursor-pointer"
+          >
+            Build42
+          </a>
         </div>
 
-        {/* Desktop Nav */}
+        {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-8">
           {navItems.map((item) => (
             <a 
               key={item.label} 
               href={item.href} 
               onClick={(e) => handleScroll(e, item.href)}
-              className="text-sm font-medium text-slate-300 hover:text-white transition-colors"
+              className="text-sm font-medium text-slate-300 hover:text-white transition-colors uppercase tracking-widest text-[10px]"
             >
               {item.label}
             </a>
           ))}
-          <a 
-            href="#contact" 
-            onClick={(e) => handleScroll(e, '#contact')}
-            className="px-4 py-2 bg-white text-slate-900 rounded-full text-sm font-bold hover:bg-slate-200 transition-colors"
-          >
-            Start a Project
-          </a>
-        </nav>
-        
-        {/* Mobile Menu Toggle & Edit Mode */}
-        <div className="flex items-center gap-3">
-            {showEditToggle && (
-                <button 
-                    onClick={() => setIsEditMode(!isEditMode)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs font-bold uppercase tracking-widest group ${
-                        isEditMode 
-                        ? 'bg-primary-500 text-white border-primary-400 shadow-[0_0_15px_rgba(99,102,241,0.4)]' 
-                        : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
-                    }`}
-                >
-                    <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
-                    <span className="hidden sm:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
-                    {isEditMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
-                </button>
-            )}
-
-            <button className="lg:hidden text-slate-300 p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-                {mobileMenuOpen ? <X /> : <Menu />}
+          <div className="flex items-center gap-4 border-l border-slate-800 pl-8">
+            <button 
+                onClick={() => setIsEditMode(!isEditMode)}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
+                    isEditMode 
+                    ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_20px_rgba(99,102,241,0.5)]' 
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500 hover:bg-slate-800'
+                }`}
+            >
+                <Sparkles size={14} className={isEditMode ? 'animate-pulse text-primary-200' : 'text-slate-500'} />
+                <span>{isEditMode ? 'Edit Active' : 'AI Edit'}</span>
+                {isEditMode ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
             </button>
+            <a 
+                href="#contact" 
+                onClick={(e) => handleScroll(e, '#contact')}
+                className="px-5 py-2.5 bg-white text-slate-900 rounded-lg text-xs font-bold hover:bg-slate-200 transition-all"
+            >
+                Connect
+            </a>
+          </div>
+        </nav>
+
+        {/* Mobile Actions (Toggle + Hamburger) */}
+        <div className="flex lg:hidden items-center gap-3">
+          <button 
+              onClick={() => setIsEditMode(!isEditMode)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-[10px] font-bold uppercase tracking-widest group ${
+                  isEditMode 
+                  ? 'bg-primary-600 text-white border-primary-400 shadow-[0_0_15px_rgba(99,102,241,0.5)]' 
+                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+              }`}
+          >
+              <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
+              <span className="hidden xs:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
+              {isEditMode ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+          </button>
+          
+          <button 
+            className="text-slate-300 p-2 hover:bg-slate-900 rounded-lg transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-slate-950 border-b border-slate-800 px-6 py-6 space-y-6 shadow-2xl animate-fade-in">
-             {navItems.map((item) => (
+        <div className="lg:hidden bg-slate-950 border-b border-slate-800 px-6 py-8 space-y-6 shadow-2xl animate-fade-in absolute top-20 left-0 right-0">
+          <div className="space-y-4">
+            {navItems.map((item) => (
+              <a 
+                key={item.label} 
+                href={item.href} 
+                onClick={(e) => handleScroll(e, item.href)}
+                className="block text-xl font-bold text-slate-300 hover:text-white transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+          <div className="pt-6 border-t border-slate-800">
             <a 
-              key={item.label} 
-              href={item.href} 
-              onClick={(e) => handleScroll(e, item.href)}
-              className="block text-lg font-medium text-slate-300 hover:text-white"
+              href="#contact" 
+              onClick={(e) => handleScroll(e, '#contact')}
+              className="block w-full py-4 bg-white text-slate-900 rounded-xl text-center font-bold text-lg hover:bg-slate-200 transition-colors"
             >
-              {item.label}
+              Start a Project
             </a>
-          ))}
-           <a 
-            href="#contact" 
-            onClick={(e) => handleScroll(e, '#contact')}
-            className="block text-lg font-bold text-primary-400"
-          >
-            Start a Project
-          </a>
+          </div>
         </div>
       )}
     </header>

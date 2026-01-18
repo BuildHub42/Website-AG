@@ -1,5 +1,5 @@
 
-import React, { useState, createContext, useEffect } from 'react';
+import React, { useState, createContext } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Features } from './components/Features';
@@ -19,29 +19,12 @@ export const EditContext = createContext<EditContextType>({
 });
 
 const App: React.FC = () => {
+  // Start with edit mode OFF by default per user request. No auto-enable.
   const [isEditMode, setIsEditMode] = useState(false);
-
-  // Auto-enable edit mode if we are in a development or preview environment
-  useEffect(() => {
-    const hostname = window.location.hostname.toLowerCase();
-    const isDevEnv = 
-      hostname === 'localhost' || 
-      hostname === '127.0.0.1' || 
-      hostname.includes('googleusercontent.com') ||
-      hostname.includes('aistudio') ||
-      hostname.includes('idx.dev') ||
-      hostname.includes('webcontainer') ||
-      hostname.includes('stackblitz') ||
-      hostname.includes('preview');
-
-    if (isDevEnv) {
-      setIsEditMode(true);
-    }
-  }, []);
 
   return (
     <EditContext.Provider value={{ isEditMode, setIsEditMode }}>
-      <div className="min-h-screen bg-slate-950 text-slate-50 selection:bg-primary-500/30 selection:text-primary-200">
+      <div className="min-h-screen bg-slate-950 text-slate-50 selection:bg-primary-500/30 selection:text-primary-200 font-sans">
         <Header />
         <main>
           <Hero />
