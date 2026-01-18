@@ -1,5 +1,5 @@
 
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { EditContext } from '../App';
 import { ToggleLeft, ToggleRight, Menu, X, Sparkles } from 'lucide-react';
 
@@ -30,17 +30,27 @@ export const Header: React.FC = () => {
   };
 
   // Logic: Show toggle ONLY in development or preview environments.
-  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
-  const showEditToggle = 
-    hostname === 'localhost' || 
-    hostname === '127.0.0.1' || 
-    hostname.includes('googleusercontent.com') ||
-    hostname.includes('aistudio') ||
-    hostname.includes('idx.dev') ||
-    hostname.includes('webcontainer') ||
-    hostname.includes('stackblitz') ||
-    hostname.includes('github.dev') ||
-    hostname.includes('preview');
+  const [showEditToggle, setShowEditToggle] = useState(false);
+
+  useEffect(() => {
+    const hostname = window.location.hostname.toLowerCase();
+    // Broad list of hostnames commonly used for previewing or development
+    const isDevOrPreview = 
+      hostname === 'localhost' || 
+      hostname === '127.0.0.1' || 
+      hostname.includes('googleusercontent.com') ||
+      hostname.includes('aistudio') ||
+      hostname.includes('idx.dev') ||
+      hostname.includes('webcontainer') ||
+      hostname.includes('stackblitz') ||
+      hostname.includes('github.dev') ||
+      hostname.includes('preview') ||
+      hostname.includes('gitpod') ||
+      hostname.includes('ngrok') ||
+      hostname.endsWith('.local');
+    
+    setShowEditToggle(isDevOrPreview);
+  }, []);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
@@ -108,7 +118,7 @@ export const Header: React.FC = () => {
                 }`}
             >
                 <Sparkles size={14} className={isEditMode ? 'animate-pulse' : ''} />
-                <span className="hidden xs:inline">{isEditMode ? 'Editing' : 'AI Edit'}</span>
+                <span className="hidden sm:inline-block">{isEditMode ? 'Editing' : 'AI Edit'}</span>
                 {isEditMode ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
             </button>
           )}
