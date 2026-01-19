@@ -8,8 +8,7 @@ import { MagicTextProps } from '../types';
 export const MagicText: React.FC<MagicTextProps> = ({
   initialText,
   as: Tag = 'p',
-  className = '',
-  multiline = false
+  className = ''
 }) => {
   const { isEditMode } = useContext(EditContext);
   const [text, setText] = useState(initialText);
@@ -63,8 +62,8 @@ export const MagicText: React.FC<MagicTextProps> = ({
     <>
       <Tag
         className={`relative transition-all duration-200 ${className} ${isEditMode
-            ? 'cursor-pointer border border-dashed border-slate-700/50 hover:border-primary-500 hover:bg-primary-500/10 rounded px-1 -mx-1'
-            : 'border border-transparent'
+          ? 'cursor-pointer border border-dashed border-slate-700/50 hover:border-primary-500 hover:bg-primary-500/10 rounded px-1 -mx-1'
+          : 'border border-transparent'
           }`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
