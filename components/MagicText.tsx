@@ -1,21 +1,21 @@
 
 import React, { useState, useContext, useEffect } from 'react';
-import { EditContext } from '../App';
+import { EditContext } from '../context/EditContext';
 import { rewriteContent } from '../services/geminiService';
 import { Wand2, Loader2, X, Save, RefreshCw } from 'lucide-react';
 import { MagicTextProps } from '../types';
 
-export const MagicText: React.FC<MagicTextProps> = ({ 
-  initialText, 
-  as: Tag = 'p', 
-  className = '', 
-  multiline = false 
+export const MagicText: React.FC<MagicTextProps> = ({
+  initialText,
+  as: Tag = 'p',
+  className = '',
+  multiline = false
 }) => {
   const { isEditMode } = useContext(EditContext);
   const [text, setText] = useState(initialText);
   const [isHovered, setIsHovered] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
+
   // Modal State
   const [draftText, setDraftText] = useState(initialText);
   const [instruction, setInstruction] = useState('');
@@ -35,7 +35,7 @@ export const MagicText: React.FC<MagicTextProps> = ({
     if (!instruction.trim()) return;
     setIsLoading(true);
     setError('');
-    
+
     try {
       // We send the *draftText* so the user can iterate (e.g. "Make it shorter" -> "Shorter again")
       const newText = await rewriteContent(draftText, instruction);
@@ -62,11 +62,10 @@ export const MagicText: React.FC<MagicTextProps> = ({
   return (
     <>
       <Tag
-        className={`relative transition-all duration-200 ${className} ${
-          isEditMode 
-            ? 'cursor-pointer border border-dashed border-slate-700/50 hover:border-primary-500 hover:bg-primary-500/10 rounded px-1 -mx-1' 
+        className={`relative transition-all duration-200 ${className} ${isEditMode
+            ? 'cursor-pointer border border-dashed border-slate-700/50 hover:border-primary-500 hover:bg-primary-500/10 rounded px-1 -mx-1'
             : 'border border-transparent'
-        }`}
+          }`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={() => isEditMode && setIsModalOpen(true)}
@@ -82,23 +81,23 @@ export const MagicText: React.FC<MagicTextProps> = ({
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-slide-up flex flex-col max-h-[90vh]">
-            
+
             {/* Header */}
             <div className="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-950">
               <h3 className="text-white font-semibold flex items-center gap-2">
                 <Wand2 className="text-primary-400" size={18} />
                 Editor
               </h3>
-              <button 
+              <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-white transition-colors"
               >
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className="p-6 space-y-6 overflow-y-auto">
-              
+
               {/* AI Section */}
               <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
                 <label className="text-xs font-bold text-primary-400 uppercase tracking-wider mb-2 flex items-center gap-2">
@@ -121,7 +120,7 @@ export const MagicText: React.FC<MagicTextProps> = ({
                     className="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     title="Generate with AI"
                   >
-                     {isLoading ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
+                    {isLoading ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
                   </button>
                 </div>
                 {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
